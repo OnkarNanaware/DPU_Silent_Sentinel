@@ -1,0 +1,19 @@
+Flask==2.3.3
+Flask-CORS==4.0.0
+python-dotenv==1.0.0
+requests==2.31.0
+numpy==1.24.3
+pandas==2.0.3
+scikit-learn==1.3.0
+joblib==1.3.2
+schedule==1.2.0
+
+# Email
+smtplib
+
+# API clients
+overpy==0.7
+
+# Utilities
+python-dateutil==2.8.2
+pytz==2023.3
