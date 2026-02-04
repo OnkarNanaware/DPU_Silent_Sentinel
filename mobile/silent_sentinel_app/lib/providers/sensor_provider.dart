@@ -29,9 +29,9 @@ class SensorProvider with ChangeNotifier {
   List<double> get heartRateHistory => _heartRateHistory;
 
   // API configuration
-  final String _thingSpeakChannelId = 'YOUR_CHANNEL_ID';
-  final String _thingSpeakReadApiKey = 'YOUR_READ_API_KEY';
-  final String _backendUrl = 'http://localhost:5000';
+  final String _thingSpeakChannelId = '3249133';
+  final String _thingSpeakReadApiKey = '75MHEVN29TC7MEUK';
+  final String _backendUrl = 'http://10.97.31.243:5000';
 
   Timer? _monitoringTimer;
 

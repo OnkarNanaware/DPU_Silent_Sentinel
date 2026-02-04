@@ -109,19 +109,19 @@ class _HomeScreenState extends State<HomeScreen> {
             // Status Banner
             _buildStatusBanner(),
             const SizedBox(height: 20),
-            
+
             // Vital Signs
             const VitalSignsCard(),
             const SizedBox(height: 16),
-            
+
             // Fall Detection Status
             const FallDetectionCard(),
             const SizedBox(height: 16),
-            
+
             // Heart Rate Chart
             const HeartRateChart(),
             const SizedBox(height: 16),
-            
+
             // Quick Actions
             _buildQuickActions(),
           ],
@@ -134,20 +134,24 @@ class _HomeScreenState extends State<HomeScreen> {
     return Consumer<SensorProvider>(
       builder: (context, sensorProvider, child) {
         final isConnected = sensorProvider.isConnected;
-        
+
         return Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: isConnected
-                  ? [AppTheme.successColor, AppTheme.successColor.withOpacity(0.7)]
+                  ? [
+                      AppTheme.successColor,
+                      AppTheme.successColor.withOpacity(0.7)
+                    ]
                   : [AppTheme.errorColor, AppTheme.errorColor.withOpacity(0.7)],
             ),
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: (isConnected ? AppTheme.successColor : AppTheme.errorColor)
-                    .withOpacity(0.3),
+                color:
+                    (isConnected ? AppTheme.successColor : AppTheme.errorColor)
+                        .withOpacity(0.3),
                 blurRadius: 8,
                 offset: const Offset(0, 4),
               ),

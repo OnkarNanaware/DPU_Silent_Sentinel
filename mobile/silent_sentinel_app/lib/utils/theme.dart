@@ -9,11 +9,11 @@ class AppTheme {
   static const Color warningColor = Color(0xFFFFA726);
   static const Color successColor = Color(0xFF66BB6A);
   static const Color errorColor = Color(0xFFEF5350);
-  
+
   static const Color darkBackground = Color(0xFF121212);
   static const Color darkSurface = Color(0xFF1E1E1E);
   static const Color darkCard = Color(0xFF2C2C2C);
-  
+
   static const Color lightBackground = Color(0xFFF5F5F5);
   static const Color lightSurface = Color(0xFFFFFFFF);
   static const Color lightCard = Color(0xFFFFFFFF);
@@ -24,20 +24,16 @@ class AppTheme {
     brightness: Brightness.light,
     primaryColor: primaryColor,
     scaffoldBackgroundColor: lightBackground,
-    
     colorScheme: const ColorScheme.light(
       primary: primaryColor,
       secondary: secondaryColor,
       error: errorColor,
       surface: lightSurface,
-      background: lightBackground,
     ),
-    
     textTheme: GoogleFonts.poppinsTextTheme().apply(
       bodyColor: Colors.black87,
       displayColor: Colors.black87,
     ),
-    
     appBarTheme: AppBarTheme(
       elevation: 0,
       backgroundColor: lightBackground,
@@ -48,15 +44,13 @@ class AppTheme {
         color: Colors.black87,
       ),
     ),
-    
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       elevation: 2,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
       color: lightCard,
     ),
-    
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: primaryColor,
@@ -72,7 +66,6 @@ class AppTheme {
         ),
       ),
     ),
-    
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.grey[100],
@@ -102,20 +95,16 @@ class AppTheme {
     brightness: Brightness.dark,
     primaryColor: primaryColor,
     scaffoldBackgroundColor: darkBackground,
-    
     colorScheme: const ColorScheme.dark(
       primary: primaryColor,
       secondary: secondaryColor,
       error: errorColor,
       surface: darkSurface,
-      background: darkBackground,
     ),
-    
     textTheme: GoogleFonts.poppinsTextTheme().apply(
       bodyColor: Colors.white,
       displayColor: Colors.white,
     ),
-    
     appBarTheme: AppBarTheme(
       elevation: 0,
       backgroundColor: darkBackground,
@@ -126,15 +115,13 @@ class AppTheme {
         color: Colors.white,
       ),
     ),
-    
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       elevation: 4,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
       color: darkCard,
     ),
-    
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: primaryColor,
@@ -150,7 +137,6 @@ class AppTheme {
         ),
       ),
     ),
-    
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: darkCard,
