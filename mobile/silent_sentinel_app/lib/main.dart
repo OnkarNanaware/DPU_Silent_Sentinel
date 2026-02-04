@@ -11,6 +11,7 @@ import 'screens/vital_flow_screen.dart';
 import 'screens/guardian_mode_screen.dart';
 import 'screens/fall_detection_alert_screen.dart';
 import 'screens/sos_active_screen.dart';
+import 'screens/realtime_monitor_screen.dart';
 import 'providers/auth_provider.dart';
 import 'providers/sensor_provider.dart';
 import 'providers/location_provider.dart';
@@ -65,6 +66,7 @@ class SilentSentinelApp extends StatelessWidget {
           '/guardian': (context) => const GuardianModeScreen(),
           '/fall-detection': (context) => const FallDetectionAlertScreen(),
           '/sos-active': (context) => const SOSActiveScreen(),
+          '/realtime-monitor': (context) => const RealtimeMonitorScreen(),
         },
       ),
     );

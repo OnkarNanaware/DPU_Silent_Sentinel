@@ -39,6 +39,10 @@ class HomeTab extends StatelessWidget {
               children: [
                 _buildHeader(context),
                 const SizedBox(height: 24),
+                _buildConnectionStatus(context, sensorProvider),
+                const SizedBox(height: 16),
+                _buildStressAndBreathingCard(context, sensorProvider),
+                const SizedBox(height: 20),
                 _buildHealthScore(context),
                 const SizedBox(height: 20),
                 _buildQuickVitals(context, sensorProvider, activityProvider),
@@ -51,6 +55,243 @@ class HomeTab extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildStressAndBreathingCard(
+      BuildContext context, SensorProvider provider) {
+    Color stressColor;
+    if (provider.stressLevel < 25) {
+      stressColor = GlassTheme.wellnessEmerald;
+    } else if (provider.stressLevel < 50) {
+      stressColor = Colors.blue;
+    } else if (provider.stressLevel < 75) {
+      stressColor = GlassTheme.warningOrange;
+    } else {
+      stressColor = GlassTheme.safetyCrimson;
+    }
+
+    return GlassCard(
+      padding: const EdgeInsets.all(20),
+      color: const Color(0xFF1A1A1A),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(CupertinoIcons.chart_bar_alt_fill,
+                            color: stressColor, size: 20),
+                        const SizedBox(width: 8),
+                        const Text(
+                          'Stress Level',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      provider.stressLevelText,
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: stressColor,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${provider.stressLevel.toStringAsFixed(0)}%',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: Colors.white54,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                width: 4,
+                height: 60,
+                color: Colors.white12,
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(CupertinoIcons.wind,
+                            color: GlassTheme.medicalAzure, size: 20),
+                        const SizedBox(width: 8),
+                        const Text(
+                          'Breathing',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      provider.breathingPattern,
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: GlassTheme.medicalAzure,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Pattern',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.white54,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildConnectionStatus(BuildContext context, SensorProvider provider) {
+    bool isConnected = provider.isConnected;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: isConnected
+              ? [
+                  GlassTheme.wellnessEmerald.withOpacity(0.8),
+                  GlassTheme.wellnessEmerald.withOpacity(0.4)
+                ]
+              : [
+                  GlassTheme.safetyCrimson.withOpacity(0.8),
+                  GlassTheme.safetyCrimson.withOpacity(0.4)
+                ],
+        ),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            isConnected
+                ? CupertinoIcons.checkmark_circle_fill
+                : CupertinoIcons.exclamationmark_circle_fill,
+            color: Colors.white,
+            size: 24,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              isConnected ? 'System Connected' : 'System Offline',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          if (!isConnected)
+            GestureDetector(
+              onTap: () => _showIPConfigDialog(context),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Text(
+                  'Connect',
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  void _showIPConfigDialog(BuildContext context) {
+    final sensorProvider = Provider.of<SensorProvider>(context, listen: false);
+    final TextEditingController ipController = TextEditingController(
+      text: sensorProvider.deviceIP,
+    );
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFF1A1A1A),
+          title: const Text('Connect to Device',
+              style: TextStyle(color: Colors.white)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Enter ESP8266 IP Address:',
+                style: TextStyle(color: Colors.white70),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: ipController,
+                style: const TextStyle(color: Colors.white),
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: Colors.black,
+                  hintText: 'e.g. 192.168.1.100',
+                  hintStyle: TextStyle(color: Colors.white30),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8)),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child:
+                  const Text('Cancel', style: TextStyle(color: Colors.white54)),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                final newIP = ipController.text.trim();
+                if (newIP.isNotEmpty) {
+                  sensorProvider.setDeviceIP(newIP);
+                  sensorProvider.stopMonitoring();
+                  sensorProvider.startMonitoring();
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Connecting to $newIP...')),
+                  );
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: GlassTheme.wellnessEmerald),
+              child:
+                  const Text('Connect', style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        );
+      },
     );
   }
 

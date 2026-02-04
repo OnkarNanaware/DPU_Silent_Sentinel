@@ -26,6 +26,151 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  void _showIPConfigDialog() {
+    final sensorProvider = Provider.of<SensorProvider>(context, listen: false);
+    final TextEditingController ipController = TextEditingController(
+      text: sensorProvider.deviceIP,
+    );
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Row(
+            children: [
+              Icon(Icons.router, color: AppTheme.primaryColor),
+              const SizedBox(width: 12),
+              const Text('ESP8266 Configuration'),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Enter your ESP8266 IP address',
+                style: TextStyle(
+                  color: Colors.grey[600],
+                  fontSize: 14,
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: ipController,
+                decoration: InputDecoration(
+                  labelText: 'IP Address',
+                  hintText: '172.23.83.177',
+                  prefixIcon: const Icon(Icons.wifi),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  filled: true,
+                  fillColor: Colors.grey[100],
+                ),
+                keyboardType: TextInputType.numberWithOptions(decimal: true),
+              ),
+              const SizedBox(height: 16),
+              Consumer<SensorProvider>(
+                builder: (context, provider, child) {
+                  return Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: provider.isConnected
+                          ? Colors.green[50]
+                          : Colors.orange[50],
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color:
+                            provider.isConnected ? Colors.green : Colors.orange,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          provider.isConnected
+                              ? Icons.check_circle
+                              : Icons.info,
+                          color: provider.isConnected
+                              ? Colors.green
+                              : Colors.orange,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            provider.connectionStatus,
+                            style: TextStyle(
+                              color: provider.isConnected
+                                  ? Colors.green[900]
+                                  : Colors.orange[900],
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Example: 172.23.83.177 or 192.168.1.100',
+                style: TextStyle(
+                  color: Colors.grey[500],
+                  fontSize: 12,
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('Cancel'),
+            ),
+            Consumer<SensorProvider>(
+              builder: (context, provider, child) {
+                return ElevatedButton.icon(
+                  onPressed: () {
+                    final newIP = ipController.text.trim();
+                    if (newIP.isNotEmpty) {
+                      provider.setDeviceIP(newIP);
+                      provider.stopMonitoring();
+                      provider.startMonitoring();
+
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Connecting to $newIP...'),
+                          backgroundColor: AppTheme.primaryColor,
+                          duration: const Duration(seconds: 2),
+                        ),
+                      );
+
+                      Navigator.of(context).pop();
+                    }
+                  },
+                  icon: const Icon(Icons.link),
+                  label: const Text('Connect'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.primaryColor,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 12,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -41,7 +186,7 @@ class _HomeScreenState extends State<HomeScreen> {
           IconButton(
             icon: const Icon(Icons.settings_outlined),
             onPressed: () {
-              // Navigate to settings
+              _showIPConfigDialog();
             },
           ),
         ],
@@ -157,37 +302,62 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          child: Row(
+          child: Column(
             children: [
-              Icon(
-                isConnected ? Icons.check_circle : Icons.error,
-                color: Colors.white,
-                size: 32,
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isConnected ? 'System Active' : 'System Offline',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+              Row(
+                children: [
+                  Icon(
+                    isConnected ? Icons.check_circle : Icons.error,
+                    color: Colors.white,
+                    size: 32,
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isConnected ? 'System Active' : 'System Offline',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          isConnected
+                              ? 'All sensors operational'
+                              : 'Tap to connect device',
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (!isConnected)
+                    TextButton(
+                      onPressed: () {
+                        _showIPConfigDialog();
+                      },
+                      style: TextButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: AppTheme.errorColor,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                      ),
+                      child: const Text(
+                        'Connect',
+                        style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ),
-                    Text(
-                      isConnected
-                          ? 'All sensors operational'
-                          : 'Check device connection',
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ],
-                ),
+                ],
               ),
             ],
           ),
