@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
-import '../utils/theme.dart';
+import '../utils/glassmorphism_theme.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -20,16 +20,17 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<void> _initializeApp() async {
     // Check authentication status
     await Provider.of<AuthProvider>(context, listen: false).checkAuthStatus();
-    
+
     // Wait for splash animation
     await Future.delayed(const Duration(seconds: 2));
-    
+
     // Navigate based on auth status
     if (mounted) {
-      final isAuthenticated = Provider.of<AuthProvider>(context, listen: false).isAuthenticated;
-      
+      final isAuthenticated =
+          Provider.of<AuthProvider>(context, listen: false).isAuthenticated;
+
       Navigator.of(context).pushReplacementNamed(
-        isAuthenticated ? '/home' : '/login',
+        isAuthenticated ? '/main' : '/login',
       );
     }
   }
@@ -43,8 +44,8 @@ class _SplashScreenState extends State<SplashScreen> {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              AppTheme.primaryColor,
-              AppTheme.primaryColor.withOpacity(0.7),
+              GlassTheme.medicalAzure,
+              GlassTheme.medicalAzure.withOpacity(0.7),
             ],
           ),
         ),
@@ -70,7 +71,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 child: const Icon(
                   Icons.shield,
                   size: 60,
-                  color: AppTheme.primaryColor,
+                  color: GlassTheme.medicalAzure,
                 ),
               ),
               const SizedBox(height: 30),

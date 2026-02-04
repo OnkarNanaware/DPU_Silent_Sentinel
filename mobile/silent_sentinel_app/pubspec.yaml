@@ -15,15 +15,9 @@ dependencies:
   cupertino_icons: ^1.0.6
   google_fonts: ^6.1.0
   flutter_svg: ^2.0.9
-  #google fit/health connect
-  health: ^10.2.0
+  
   # State Management
   provider: ^6.1.1
-  
-  # Firebase
-  # firebase_core: ^2.24.2
-  # firebase_auth: ^4.15.3
-  # cloud_firestore: ^4.13.6
   
   # Location & Maps
   geolocator: ^10.1.0
@@ -36,13 +30,9 @@ dependencies:
   
   # Charts & Visualization
   fl_chart: ^0.65.0
-  # syncfusion_flutter_charts: ^24.1.41
   
   # Local Storage
   shared_preferences: ^2.2.2
-  
-  # Background Services
-  # workmanager: ^0.5.1
   
   # Utilities
   intl: ^0.18.1

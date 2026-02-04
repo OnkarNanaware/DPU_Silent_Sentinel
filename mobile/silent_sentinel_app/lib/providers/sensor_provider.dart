@@ -19,6 +19,7 @@ class SensorProvider with ChangeNotifier {
   // Getters
   double get heartRate => _heartRate;
   double get spo2 => _spo2;
+  double get oxygenSaturation => _spo2; // Alias for consistency with UI
   double get accelX => _accelX;
   double get accelY => _accelY;
   double get accelZ => _accelZ;
@@ -26,7 +27,9 @@ class SensorProvider with ChangeNotifier {
 
   // Historical data for charts
   final List<double> _heartRateHistory = [];
+  final List<double> _spo2History = [];
   List<double> get heartRateHistory => _heartRateHistory;
+  List<double> get spo2History => _spo2History;
 
   // API configuration
   final String _thingSpeakChannelId = '3249133';
@@ -55,12 +58,12 @@ class SensorProvider with ChangeNotifier {
       );
 
       final response = await http.get(url).timeout(
-        const Duration(seconds: 10),
-      );
+            const Duration(seconds: 10),
+          );
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        
+
         _accelX = double.tryParse(data['field1'] ?? '0') ?? 0;
         _accelY = double.tryParse(data['field2'] ?? '0') ?? 0;
         _accelZ = double.tryParse(data['field3'] ?? '0') ?? 0;
@@ -72,6 +75,14 @@ class SensorProvider with ChangeNotifier {
           _heartRateHistory.add(_heartRate);
           if (_heartRateHistory.length > 50) {
             _heartRateHistory.removeAt(0);
+          }
+        }
+
+        // Update SpO2 history
+        if (_spo2 > 0) {
+          _spo2History.add(_spo2);
+          if (_spo2History.length > 50) {
+            _spo2History.removeAt(0);
           }
         }
 
