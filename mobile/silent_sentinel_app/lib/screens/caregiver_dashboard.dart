@@ -9,375 +9,184 @@ class CaregiverDashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Caregiver Dashboard'),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        actions: [
-          IconButton(
-              icon: const Icon(CupertinoIcons.bell_fill), onPressed: () {}),
-        ],
-      ),
+      backgroundColor: Colors.black,
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              GlassTheme.wellnessEmerald.withOpacity(0.1),
-              GlassTheme.medicalAzure.withOpacity(0.05),
+              Colors.black,
+              Color(0xFF0A0A0A),
             ],
           ),
         ),
         child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildPatientGrid(),
-                const SizedBox(height: 24),
-                _buildAlerts(),
-                const SizedBox(height: 24),
-                _buildVitalsMonitoring(),
-                const SizedBox(height: 24),
-                _buildCommunication(),
-                const SizedBox(height: 24),
-                _buildTasks(),
-              ],
-            ),
+          child: Column(
+            children: [
+              _buildAppBar(context),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    children: [
+                      _buildPatientOverview(),
+                      const SizedBox(height: 24),
+                      _buildActiveAlerts(),
+                      const SizedBox(height: 24),
+                      _buildLiveVitals(),
+                      const SizedBox(height: 24),
+                      _buildCommunication(),
+                      const SizedBox(height: 24),
+                      _buildTaskList(),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _buildPatientGrid() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('My Patients',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-                child: _buildPatientCard(
-                    'John Doe', '85', 'Excellent', GlassTheme.wellnessEmerald)),
-            const SizedBox(width: 12),
-            Expanded(
-                child:
-                    _buildPatientCard('Jane Smith', '72', 'Good', Colors.blue)),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-                child: _buildPatientCard(
-                    'Bob Wilson', '68', 'Fair', Colors.orange)),
-            const SizedBox(width: 12),
-            Expanded(
-                child: _buildPatientCard('Alice Brown', '91', 'Excellent',
-                    GlassTheme.wellnessEmerald)),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPatientCard(
-      String name, String score, String status, Color color) {
-    return GlassCard(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildAppBar(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: color.withOpacity(0.2),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(CupertinoIcons.person_fill, color: color, size: 20),
+              IconButton(
+                icon: const Icon(CupertinoIcons.back, color: Colors.white),
+                onPressed: () => Navigator.pop(context),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: color.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(8),
+              const SizedBox(width: 8),
+              const Text(
+                'Caregiver Dashboard',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
                 ),
-                child: Text(score,
-                    style: TextStyle(
-                        fontSize: 12,
-                        color: color,
-                        fontWeight: FontWeight.bold)),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          Text(name,
-              style:
-                  const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 4),
-          Text(status, style: TextStyle(fontSize: 12, color: Colors.black54)),
+          Stack(
+            children: [
+              IconButton(
+                icon: const Icon(CupertinoIcons.bell, color: Colors.white),
+                onPressed: () {},
+              ),
+              Positioned(
+                right: 8,
+                top: 8,
+                child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(
+                    color: Colors.red,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildAlerts() {
+  Widget _buildPatientOverview() {
+    return GlassCard(
+      padding: const EdgeInsets.all(20),
+      color: Color(0xFF1A1A1A),
+      child: Row(
+        children: [
+          const CircleAvatar(
+            radius: 30,
+            backgroundImage: NetworkImage('https://i.pravatar.cc/150?img=11'),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'John Doe',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                Text(
+                  'Age: 65 • Male',
+                  style: TextStyle(color: Colors.white60),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.green.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Text(
+                    'Status: Stable',
+                    style: TextStyle(
+                      color: Colors.green,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActiveAlerts() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text('Active Alerts',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: GlassTheme.emergencyRed.withOpacity(0.2),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Text('2 New',
-                  style: TextStyle(
-                      color: GlassTheme.emergencyRed,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold)),
-            ),
-          ],
+        const Text(
+          'Active Alerts',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
         ),
         const SizedBox(height: 12),
-        _buildAlertCard('Bob Wilson', 'Low heart rate detected', '5 min ago',
-            GlassTheme.emergencyRed, true),
-        const SizedBox(height: 12),
-        _buildAlertCard('Jane Smith', 'Medication reminder missed',
-            '1 hour ago', Colors.orange, false),
+        _buildAlertCard(
+          'Low Activity',
+          'John hasn\'t moved for 2 hours',
+          Colors.orange,
+          CupertinoIcons.exclamationmark_triangle,
+        ),
       ],
     );
   }
 
   Widget _buildAlertCard(
-      String patient, String message, String time, Color color, bool isUrgent) {
+      String title, String message, Color color, IconData icon) {
     return GlassCard(
       padding: const EdgeInsets.all(16),
+      color: Color(0xFF1A1A1A),
       child: Row(
         children: [
           Container(
-            width: 48,
-            height: 48,
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: color.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              isUrgent
-                  ? CupertinoIcons.exclamationmark_triangle_fill
-                  : CupertinoIcons.bell_fill,
-              color: color,
-              size: 24,
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(patient,
-                    style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 4),
-                Text(message,
-                    style: TextStyle(fontSize: 12, color: Colors.black87)),
-                const SizedBox(height: 4),
-                Text(time,
-                    style: TextStyle(fontSize: 11, color: Colors.black45)),
-              ],
-            ),
-          ),
-          Column(
-            children: [
-              IconButton(
-                icon: const Icon(CupertinoIcons.phone_fill,
-                    color: GlassTheme.medicalAzure),
-                onPressed: () {},
-              ),
-              IconButton(
-                icon: const Icon(CupertinoIcons.checkmark_alt,
-                    color: GlassTheme.wellnessEmerald),
-                onPressed: () {},
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildVitalsMonitoring() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('Live Vitals Monitoring',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 12),
-        _buildVitalMonitorCard(
-            'John Doe', '72 BPM', '98%', 'Normal', GlassTheme.wellnessEmerald),
-        const SizedBox(height: 12),
-        _buildVitalMonitorCard('Jane Smith', '68 BPM', '97%', 'Normal',
-            GlassTheme.wellnessEmerald),
-      ],
-    );
-  }
-
-  Widget _buildVitalMonitorCard(
-      String name, String hr, String spo2, String status, Color color) {
-    return GlassCard(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(name,
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w600)),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: color.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(status,
-                    style: TextStyle(
-                        fontSize: 10,
-                        color: color,
-                        fontWeight: FontWeight.bold)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Icon(CupertinoIcons.heart_fill,
-                        color: GlassTheme.safetyCrimson, size: 20),
-                    const SizedBox(width: 8),
-                    Text(hr,
-                        style: const TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.w600)),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Row(
-                  children: [
-                    Icon(CupertinoIcons.drop_fill,
-                        color: GlassTheme.medicalAzure, size: 20),
-                    const SizedBox(width: 8),
-                    Text(spo2,
-                        style: const TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.w600)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCommunication() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('Communication',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 12),
-        _buildCommunicationCard('John Doe', 'Feeling better today!',
-            '10 min ago', CupertinoIcons.chat_bubble_fill),
-        const SizedBox(height: 12),
-        _buildCommunicationCard('Alice Brown', 'Need help with medication',
-            '1 hour ago', CupertinoIcons.chat_bubble_fill),
-      ],
-    );
-  }
-
-  Widget _buildCommunicationCard(
-      String name, String message, String time, IconData icon) {
-    return GlassCard(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: GlassTheme.medicalAzure.withOpacity(0.2),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: GlassTheme.medicalAzure, size: 20),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(name,
-                    style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 4),
-                Text(message,
-                    style: TextStyle(fontSize: 12, color: Colors.black54)),
-                const SizedBox(height: 4),
-                Text(time,
-                    style: TextStyle(fontSize: 11, color: Colors.black45)),
-              ],
-            ),
-          ),
-          const Icon(CupertinoIcons.chevron_right, color: Colors.black38),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTasks() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('Today\'s Tasks',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 12),
-        _buildTaskCard('Check vitals - John Doe', '9:00 AM', false),
-        const SizedBox(height: 12),
-        _buildTaskCard('Medication reminder - Jane Smith', '10:00 AM', true),
-        const SizedBox(height: 12),
-        _buildTaskCard('Follow-up call - Bob Wilson', '2:00 PM', false),
-      ],
-    );
-  }
-
-  Widget _buildTaskCard(String task, String time, bool completed) {
-    return GlassCard(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          Icon(
-            completed
-                ? CupertinoIcons.checkmark_circle_fill
-                : CupertinoIcons.circle,
-            color: completed ? GlassTheme.wellnessEmerald : Colors.grey,
-            size: 24,
+            child: Icon(icon, color: color, size: 24),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -385,18 +194,178 @@ class CaregiverDashboard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  task,
+                  title,
                   style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    decoration: completed ? TextDecoration.lineThrough : null,
-                    color: completed ? Colors.black45 : Colors.black87,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: color,
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(time,
-                    style: TextStyle(fontSize: 12, color: Colors.black54)),
+                Text(
+                  message,
+                  style: TextStyle(fontSize: 14, color: Colors.white70),
+                ),
               ],
+            ),
+          ),
+          TextButton(
+            onPressed: () {},
+            child: const Text('Dismiss'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLiveVitals() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Live Vitals',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _buildVitalItem(
+                  'Heart Rate', '72', 'BPM', Colors.red, CupertinoIcons.heart),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildVitalItem(
+                  'SpO₂', '98', '%', Colors.blue, CupertinoIcons.wind),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildVitalItem(
+      String label, String value, String unit, Color color, IconData icon) {
+    return GlassCard(
+      padding: const EdgeInsets.all(16),
+      color: Color(0xFF1A1A1A),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 24),
+          const SizedBox(height: 8),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          Text(
+            '$label ($unit)',
+            style: TextStyle(fontSize: 12, color: Colors.white60),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCommunication() {
+    return GlassCard(
+      padding: const EdgeInsets.all(20),
+      color: Color(0xFF1A1A1A),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _buildCommAction('Call', CupertinoIcons.phone_fill, Colors.green),
+          _buildCommAction(
+              'Message', CupertinoIcons.chat_bubble_fill, Colors.blue),
+          _buildCommAction(
+              'Video', CupertinoIcons.video_camera_solid, Colors.purple),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCommAction(String label, IconData icon, Color color) {
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.2),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, color: color, size: 24),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: Colors.white,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTaskList() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text(
+              'Care Tasks',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+            IconButton(
+              icon: const Icon(CupertinoIcons.add_circled, color: Colors.blue),
+              onPressed: () {},
+            ),
+          ],
+        ),
+        _buildTaskItem('Morning Meds', true),
+        const SizedBox(height: 8),
+        _buildTaskItem('Afternoon Walk', false),
+        const SizedBox(height: 8),
+        _buildTaskItem('Check Blood Pressure', false),
+      ],
+    );
+  }
+
+  Widget _buildTaskItem(String task, bool isCompleted) {
+    return GlassCard(
+      padding: const EdgeInsets.all(16),
+      color: Color(0xFF1A1A1A),
+      child: Row(
+        children: [
+          Icon(
+            isCompleted
+                ? CupertinoIcons.check_mark_circled_solid
+                : CupertinoIcons.circle,
+            color: isCompleted ? Colors.green : Colors.white60,
+            size: 24,
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(
+              task,
+              style: TextStyle(
+                fontSize: 16,
+                decoration: isCompleted ? TextDecoration.lineThrough : null,
+                color: isCompleted ? Colors.white38 : Colors.white,
+              ),
             ),
           ),
         ],

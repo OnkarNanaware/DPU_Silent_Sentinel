@@ -79,15 +79,16 @@ class _IOSLoginScreenState extends State<IOSLoginScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.black,
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
             colors: [
-              Color(0xFF1E3A8A), // Deep blue
-              Color(0xFF3B82F6), // Bright blue
-              Color(0xFF6366F1), // Indigo
+              Colors.black,
+              Color(0xFF0A0A0A),
+              Colors.black,
             ],
           ),
         ),

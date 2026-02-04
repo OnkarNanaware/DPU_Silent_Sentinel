@@ -3,51 +3,86 @@ import 'package:flutter/cupertino.dart';
 import '../utils/glassmorphism_theme.dart';
 import '../widgets/glass_card.dart';
 
-class MedicationScreen extends StatelessWidget {
+class MedicationScreen extends StatefulWidget {
   const MedicationScreen({super.key});
 
   @override
+  State<MedicationScreen> createState() => _MedicationScreenState();
+}
+
+class _MedicationScreenState extends State<MedicationScreen> {
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Medications'),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(CupertinoIcons.add_circled_solid),
-            onPressed: () {},
-          ),
-        ],
-      ),
+      backgroundColor: Colors.black,
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Colors.orange.withOpacity(0.1),
-              Colors.red.withOpacity(0.05),
+              Colors.black,
+              Color(0xFF0A0A0A),
             ],
           ),
         ),
         child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildTodaySchedule(),
-                const SizedBox(height: 24),
-                _buildMedicationList(),
-                const SizedBox(height: 24),
-                _buildRefillReminders(),
-                const SizedBox(height: 24),
-                _buildAdherence(),
-              ],
-            ),
+          child: Column(
+            children: [
+              _buildAppBar(context),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildTodaySchedule(),
+                      const SizedBox(height: 24),
+                      _buildMedicationList(),
+                      const SizedBox(height: 24),
+                      _buildRefillReminders(),
+                      const SizedBox(height: 24),
+                      _buildAdherence(),
+                    ],
+                  ),
+                ),
+              ),
+              _buildAddButton(),
+            ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildAppBar(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              IconButton(
+                icon: const Icon(CupertinoIcons.back, color: Colors.white),
+                onPressed: () => Navigator.pop(context),
+              ),
+              const SizedBox(width: 8),
+              const Text(
+                'Medications',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+          IconButton(
+            icon: const Icon(CupertinoIcons.calendar, color: Colors.white),
+            onPressed: () {},
+          ),
+        ],
       ),
     );
   }
@@ -56,62 +91,103 @@ class MedicationScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Today\'s Schedule',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 16),
-        _buildScheduleCard('Aspirin', '100mg', '8:00 AM', true, Colors.red),
+        const Text(
+          'Today\'s Schedule',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
         const SizedBox(height: 12),
-        _buildScheduleCard(
-            'Vitamin D', '1000 IU', '12:00 PM', true, Colors.orange),
+        _buildScheduleItem(
+          'Aspirin',
+          '100mg',
+          '8:00 AM',
+          'Taken',
+          Colors.green,
+          true,
+        ),
         const SizedBox(height: 12),
-        _buildScheduleCard('Omega-3', '500mg', '6:00 PM', false, Colors.blue),
+        _buildScheduleItem(
+          'Vitamin D',
+          '1000 IU',
+          '12:00 PM',
+          'Due Now',
+          Colors.orange,
+          false,
+        ),
+        const SizedBox(height: 12),
+        _buildScheduleItem(
+          'Metformin',
+          '500mg',
+          '8:00 PM',
+          'Upcoming',
+          Colors.blue,
+          false,
+        ),
       ],
     );
   }
 
-  Widget _buildScheduleCard(
-      String name, String dosage, String time, bool taken, Color color) {
+  Widget _buildScheduleItem(
+    String name,
+    String dose,
+    String time,
+    String status,
+    Color color,
+    bool isDone,
+  ) {
     return GlassCard(
       padding: const EdgeInsets.all(16),
+      color: Color(0xFF1A1A1A),
       child: Row(
         children: [
           Container(
-            width: 48,
-            height: 48,
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: color.withOpacity(0.2),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(CupertinoIcons.capsule_fill, color: color, size: 24),
+            child: Icon(
+              isDone ? CupertinoIcons.checkmark_alt : CupertinoIcons.clock,
+              color: color,
+              size: 24,
+            ),
           ),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name,
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 4),
-                Text('$dosage • $time',
-                    style: TextStyle(fontSize: 14, color: Colors.black54)),
+                Text(
+                  name,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                Text(
+                  '$dose • $time',
+                  style: TextStyle(fontSize: 14, color: Colors.white60),
+                ),
               ],
             ),
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: taken
-                  ? GlassTheme.wellnessEmerald.withOpacity(0.2)
-                  : Colors.grey.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(12),
+              color: color.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: color.withOpacity(0.3)),
             ),
             child: Text(
-              taken ? 'Taken' : 'Pending',
+              status,
               style: TextStyle(
-                color: taken ? GlassTheme.wellnessEmerald : Colors.black54,
-                fontSize: 12,
+                color: color,
                 fontWeight: FontWeight.bold,
+                fontSize: 12,
               ),
             ),
           ),
@@ -127,104 +203,101 @@ class MedicationScreen extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('All Medications',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            TextButton(onPressed: () {}, child: const Text('Manage')),
+            const Text(
+              'Your Medications',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+            TextButton(
+              onPressed: () {},
+              child: const Text('See All'),
+            ),
           ],
         ),
-        const SizedBox(height: 12),
-        _buildMedicationCard(
-            'Aspirin', '100mg', 'Once daily', '30 pills left', Colors.red),
-        const SizedBox(height: 12),
-        _buildMedicationCard('Vitamin D', '1000 IU', 'Once daily',
-            '45 pills left', Colors.orange),
-        const SizedBox(height: 12),
-        _buildMedicationCard(
-            'Omega-3', '500mg', 'Twice daily', '20 pills left', Colors.blue),
-        const SizedBox(height: 12),
-        _buildMedicationCard(
-            'Calcium', '600mg', 'Once daily', '60 pills left', Colors.teal),
+        _buildMedListItem('Aspirin', 'Daily', '20 tablets left'),
+        const SizedBox(height: 8),
+        _buildMedListItem('Vitamin D', 'Daily', '45 capsules left'),
+        const SizedBox(height: 8),
+        _buildMedListItem('Metformin', '2x Daily', '10 tablets left'),
       ],
     );
   }
 
-  Widget _buildMedicationCard(
-      String name, String dosage, String frequency, String stock, Color color) {
+  Widget _buildMedListItem(String name, String frequency, String stock) {
     return GlassCard(
       padding: const EdgeInsets.all(16),
+      color: Color(0xFF1A1A1A),
       child: Row(
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(CupertinoIcons.capsule_fill, color: color, size: 24),
-          ),
+          Icon(CupertinoIcons.capsule_fill, color: Colors.white60),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name,
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 4),
-                Text('$dosage • $frequency',
-                    style: TextStyle(fontSize: 12, color: Colors.black54)),
-                const SizedBox(height: 4),
-                Text(stock,
-                    style: TextStyle(fontSize: 12, color: Colors.black45)),
+                Text(
+                  name,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white,
+                  ),
+                ),
+                Text(
+                  frequency,
+                  style: TextStyle(fontSize: 12, color: Colors.white60),
+                ),
               ],
             ),
           ),
-          const Icon(CupertinoIcons.chevron_right, color: Colors.black38),
+          Text(
+            stock,
+            style: TextStyle(
+              fontSize: 12,
+              color: stock.contains('10') ? Colors.red : Colors.green,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ],
       ),
     );
   }
 
   Widget _buildRefillReminders() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('Refill Reminders',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 12),
-        _buildRefillCard('Omega-3', 'Refill in 5 days', Colors.orange),
-        const SizedBox(height: 12),
-        _buildRefillCard('Aspirin', 'Refill in 10 days', Colors.blue),
-      ],
-    );
-  }
-
-  Widget _buildRefillCard(String name, String reminder, Color color) {
     return GlassCard(
       padding: const EdgeInsets.all(16),
+      color: Color(0xFF1A1A1A),
       child: Row(
         children: [
           Container(
-            width: 40,
-            height: 40,
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.2),
+              color: Colors.red.withOpacity(0.2),
               shape: BoxShape.circle,
             ),
-            child: Icon(CupertinoIcons.bell_fill, color: color, size: 20),
+            child:
+                const Icon(CupertinoIcons.exclamationmark, color: Colors.red),
           ),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name,
-                    style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 4),
-                Text(reminder,
-                    style: TextStyle(fontSize: 12, color: Colors.black54)),
+                const Text(
+                  'Refill Needed',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                Text(
+                  'Metformin is running low (5 days left)',
+                  style: TextStyle(fontSize: 12, color: Colors.white60),
+                ),
               ],
             ),
           ),
@@ -240,11 +313,18 @@ class MedicationScreen extends StatelessWidget {
   Widget _buildAdherence() {
     return GlassCard(
       padding: const EdgeInsets.all(20),
+      color: Color(0xFF1A1A1A),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Adherence Rate',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          const Text(
+            'Adherence Score',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
           const SizedBox(height: 16),
           Row(
             children: [
@@ -252,50 +332,46 @@ class MedicationScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('92%',
-                        style: TextStyle(
-                            fontSize: 36,
-                            fontWeight: FontWeight.bold,
-                            color: GlassTheme.wellnessEmerald)),
-                    const SizedBox(height: 4),
-                    Text('This Month',
-                        style: TextStyle(fontSize: 14, color: Colors.black54)),
+                    const Text(
+                      '95%',
+                      style: TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.green,
+                      ),
+                    ),
+                    Text(
+                      'Excellent consistency!',
+                      style: TextStyle(fontSize: 12, color: Colors.white60),
+                    ),
                   ],
                 ),
               ),
-              Container(
-                width: 100,
-                height: 100,
-                child: Stack(
-                  children: [
-                    CircularProgressIndicator(
-                      value: 0.92,
-                      strokeWidth: 10,
-                      backgroundColor: Colors.grey.withOpacity(0.2),
-                      valueColor:
-                          AlwaysStoppedAnimation(GlassTheme.wellnessEmerald),
-                    ),
-                    Center(
-                      child: Icon(CupertinoIcons.checkmark_alt,
-                          color: GlassTheme.wellnessEmerald, size: 40),
-                    ),
-                  ],
+              SizedBox(
+                height: 60,
+                width: 60,
+                child: CircularProgressIndicator(
+                  value: 0.95,
+                  backgroundColor: Colors.white10,
+                  valueColor: const AlwaysStoppedAnimation(Colors.green),
+                  strokeWidth: 8,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          LinearProgressIndicator(
-            value: 0.92,
-            backgroundColor: Colors.grey.withOpacity(0.2),
-            valueColor: AlwaysStoppedAnimation(GlassTheme.wellnessEmerald),
-            minHeight: 8,
-            borderRadius: BorderRadius.circular(4),
-          ),
-          const SizedBox(height: 12),
-          Text('23 out of 25 doses taken on time',
-              style: TextStyle(fontSize: 12, color: Colors.black54)),
         ],
+      ),
+    );
+  }
+
+  Widget _buildAddButton() {
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: GlassButton(
+        text: 'Add Medication',
+        onPressed: () {},
+        icon: CupertinoIcons.add,
+        color: GlassTheme.medicalAzure,
       ),
     );
   }

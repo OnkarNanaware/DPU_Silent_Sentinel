@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'dart:math' as math;
 import '../utils/glassmorphism_theme.dart';
 import '../widgets/glass_card.dart';
 
@@ -13,230 +12,287 @@ class BreathingScreen extends StatefulWidget {
 
 class _BreathingScreenState extends State<BreathingScreen>
     with SingleTickerProviderStateMixin {
-  late AnimationController _breathController;
-  bool _isBreathing = false;
+  late AnimationController _controller;
+  late Animation<double> _scaleAnimation;
 
   @override
   void initState() {
     super.initState();
-    _breathController = AnimationController(
-      duration: const Duration(seconds: 8),
+    _controller = AnimationController(
       vsync: this,
+      duration: const Duration(seconds: 4),
+    )..repeat(reverse: true);
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.5).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
   }
 
   @override
   void dispose() {
-    _breathController.dispose();
+    _controller.dispose();
     super.dispose();
-  }
-
-  void _toggleBreathing() {
-    setState(() {
-      _isBreathing = !_isBreathing;
-      if (_isBreathing) {
-        _breathController.repeat();
-      } else {
-        _breathController.stop();
-      }
-    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Breathing Analysis'),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-      ),
+      backgroundColor: Colors.black,
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Colors.teal.withOpacity(0.1),
-              GlassTheme.medicalAzure.withOpacity(0.05),
+              Colors.black,
+              Color(0xFF0A0A0A),
             ],
           ),
         ),
         child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              children: [
-                _buildBreathingCircle(),
-                const SizedBox(height: 32),
-                _buildCurrentRate(),
-                const SizedBox(height: 24),
-                _buildBreathingPattern(),
-                const SizedBox(height: 24),
-                _buildGuidedExercise(),
-                const SizedBox(height: 24),
-                _buildHistory(),
-              ],
-            ),
+          child: Column(
+            children: [
+              _buildAppBar(context),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    children: [
+                      _buildBreathingCircle(),
+                      const SizedBox(height: 40),
+                      _buildStats(),
+                      const SizedBox(height: 24),
+                      _buildGuidedExercises(),
+                      const SizedBox(height: 24),
+                      _buildHistory(),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildAppBar(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      child: Row(
+        children: [
+          IconButton(
+            icon: const Icon(CupertinoIcons.back, color: Colors.white),
+            onPressed: () => Navigator.pop(context),
+          ),
+          const SizedBox(width: 8),
+          const Text(
+            'Breathing Analysis',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildBreathingCircle() {
-    return AnimatedBuilder(
-      animation: _breathController,
-      builder: (context, child) {
-        final scale = 1.0 + (_breathController.value * 0.5);
-        return GlassCard(
-          padding: const EdgeInsets.all(40),
-          child: Column(
-            children: [
-              Transform.scale(
-                scale: scale,
-                child: Container(
-                  width: 150,
-                  height: 150,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        Colors.teal.withOpacity(0.6),
-                        Colors.teal.withOpacity(0.2),
-                      ],
-                    ),
+    return Column(
+      children: [
+        AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            return Container(
+              width: 200,
+              height: 200,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    Colors.teal.withOpacity(0.4),
+                    Colors.teal.withOpacity(0.1),
+                  ],
+                  stops: const [0.5, 1.0],
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.teal.withOpacity(0.2),
+                    blurRadius: 20 * _scaleAnimation.value,
+                    spreadRadius: 5 * _scaleAnimation.value,
                   ),
-                  child: Center(
-                    child: Text(
-                      _breathController.value < 0.5 ? 'Inhale' : 'Exhale',
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                ],
+              ),
+              child: Center(
+                child: Transform.scale(
+                  scale: _scaleAnimation.value,
+                  child: Container(
+                    width: 100,
+                    height: 100,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.teal.withOpacity(0.6),
+                    ),
+                    child: const Center(
+                      child: Text(
+                        'Breathe',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
-              ElevatedButton.icon(
-                onPressed: _toggleBreathing,
-                icon: Icon(_isBreathing
-                    ? CupertinoIcons.pause_fill
-                    : CupertinoIcons.play_fill),
-                label: Text(_isBreathing ? 'Stop' : 'Start Exercise'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.teal,
-                  foregroundColor: Colors.white,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildCurrentRate() {
-    return GlassCard(
-      padding: const EdgeInsets.all(24),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _buildRateStat('Current', '16', 'BPM', Colors.teal),
-          _buildRateStat('Average', '15', 'BPM', Colors.blue),
-          _buildRateStat('Status', 'Normal', '', GlassTheme.wellnessEmerald),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRateStat(String label, String value, String unit, Color color) {
-    return Column(
-      children: [
-        Text(label, style: TextStyle(fontSize: 12, color: Colors.black54)),
-        const SizedBox(height: 8),
-        Text(value,
-            style: TextStyle(
-                fontSize: 28, fontWeight: FontWeight.bold, color: color)),
-        if (unit.isNotEmpty)
-          Text(unit, style: TextStyle(fontSize: 12, color: Colors.black54)),
+            );
+          },
+        ),
+        const SizedBox(height: 24),
+        Text(
+          'Inhale... Exhale...',
+          style: TextStyle(fontSize: 18, color: Colors.white60),
+        ),
       ],
     );
   }
 
-  Widget _buildBreathingPattern() {
+  Widget _buildStats() {
+    return Row(
+      children: [
+        Expanded(
+          child: _buildStatCard('Rate', '16', 'bpm', Icons.air, Colors.teal),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _buildStatCard('Depth', 'Deep', '', Icons.waves, Colors.blue),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _buildStatCard(
+              'Variability', 'Low', '', Icons.graphic_eq, Colors.purple),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatCard(
+      String title, String value, String unit, IconData icon, Color color) {
     return GlassCard(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
+      color: Color(0xFF1A1A1A),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Breathing Pattern',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 16),
-          SizedBox(
-            height: 100,
-            child: CustomPaint(
-              painter: _WaveformPainter(),
-              size: const Size(double.infinity, 100),
-            ),
+          Icon(icon, color: color, size: 24),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+              if (unit.isNotEmpty) ...[
+                const SizedBox(width: 2),
+                Text(
+                  unit,
+                  style: TextStyle(fontSize: 12, color: Colors.white60),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            title,
+            style: TextStyle(fontSize: 12, color: Colors.white60),
+            textAlign: TextAlign.center,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildGuidedExercise() {
+  Widget _buildGuidedExercises() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Guided Exercises',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        const Text(
+          'Guided Exercises',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
         const SizedBox(height: 12),
-        _buildExerciseCard('4-7-8 Breathing', '5 min', 'Relaxation',
-            CupertinoIcons.moon_fill, Colors.indigo),
+        _buildExerciseCard('Relaxation', '5 min', 'Reduce stress', Colors.blue),
         const SizedBox(height: 12),
-        _buildExerciseCard('Box Breathing', '10 min', 'Focus',
-            CupertinoIcons.square_fill, Colors.teal),
+        _buildExerciseCard(
+            'Focus', '3 min', 'Improve concentration', Colors.orange),
         const SizedBox(height: 12),
-        _buildExerciseCard('Deep Breathing', '3 min', 'Stress Relief',
-            CupertinoIcons.wind, Colors.blue),
+        _buildExerciseCard(
+            'Sleep', '10 min', 'Prepare for rest', Colors.indigo),
       ],
     );
   }
 
-  Widget _buildExerciseCard(String title, String duration, String benefit,
-      IconData icon, Color color) {
+  Widget _buildExerciseCard(
+      String title, String duration, String benefit, Color color) {
     return GlassCard(
       padding: const EdgeInsets.all(16),
+      color: Color(0xFF1A1A1A),
       child: Row(
         children: [
           Container(
-            width: 48,
-            height: 48,
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: color.withOpacity(0.2),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: color, size: 24),
+            child: Icon(Icons.play_arrow_rounded, color: color, size: 24),
           ),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title,
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w600)),
-                Text('$duration • $benefit',
-                    style: TextStyle(fontSize: 14, color: Colors.black54)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+                Text(
+                  '$duration • $benefit',
+                  style: TextStyle(fontSize: 14, color: Colors.white60),
+                ),
               ],
             ),
           ),
-          const Icon(CupertinoIcons.play_circle_fill,
-              color: Colors.teal, size: 32),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Text(
+              'Start',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -246,71 +302,59 @@ class _BreathingScreenState extends State<BreathingScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Recent Sessions',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        const Text(
+          'Recent Sessions',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
         const SizedBox(height: 12),
-        _buildHistoryItem('Morning Session', '16 BPM', '2 hours ago',
-            GlassTheme.wellnessEmerald),
+        _buildHistoryItem('Morning Calm', 'Today, 8:00 AM', '5 min'),
         const SizedBox(height: 12),
-        _buildHistoryItem(
-            'Evening Session', '15 BPM', 'Yesterday', Colors.blue),
+        _buildHistoryItem('Quick Reset', 'Yesterday, 3:30 PM', '3 min'),
       ],
     );
   }
 
-  Widget _buildHistoryItem(
-      String title, String rate, String time, Color color) {
+  Widget _buildHistoryItem(String title, String time, String duration) {
     return GlassCard(
       padding: const EdgeInsets.all(16),
+      color: Color(0xFF1A1A1A),
       child: Row(
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.2),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(CupertinoIcons.checkmark, color: color, size: 20),
-          ),
+          Icon(Icons.history, color: Colors.white60, size: 20),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title,
-                    style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w600)),
-                Text('$rate • $time',
-                    style: TextStyle(fontSize: 12, color: Colors.black54)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white,
+                  ),
+                ),
+                Text(
+                  time,
+                  style: TextStyle(fontSize: 12, color: Colors.white60),
+                ),
               ],
+            ),
+          ),
+          Text(
+            duration,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
             ),
           ),
         ],
       ),
     );
   }
-}
-
-class _WaveformPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.teal
-      ..strokeWidth = 2
-      ..style = PaintingStyle.stroke;
-
-    final path = Path();
-    path.moveTo(0, size.height / 2);
-
-    for (double x = 0; x < size.width; x += 5) {
-      final y = size.height / 2 + math.sin(x / 20) * 30;
-      path.lineTo(x, y);
-    }
-
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

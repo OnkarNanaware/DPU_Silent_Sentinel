@@ -3,7 +3,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 import '../../utils/glassmorphism_theme.dart';
 import '../../widgets/glass_card.dart';
-import '../../widgets/health_score_ring.dart';
 import '../../providers/sensor_provider.dart';
 import '../../providers/activity_provider.dart';
 import '../breathing_screen.dart';
@@ -20,14 +19,15 @@ class HomeTab extends StatelessWidget {
     final activityProvider = Provider.of<ActivityProvider>(context);
 
     return Scaffold(
+      backgroundColor: Colors.black,
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              GlassTheme.medicalAzure.withOpacity(0.1),
-              GlassTheme.wellnessEmerald.withOpacity(0.05),
+              Colors.black,
+              Color(0xFF0A0A0A),
             ],
           ),
         ),
@@ -63,27 +63,29 @@ class HomeTab extends StatelessWidget {
           children: [
             Text(
               _getGreeting(),
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: Colors.black54,
-                  ),
+              style: TextStyle(fontSize: 16, color: Colors.white70),
             ),
             Text(
               'John Doe',
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
             ),
           ],
         ),
         GlassCard(
           padding: const EdgeInsets.all(12),
           borderRadius: 12,
+          color: Color(0xFF1A1A1A),
           onTap: () {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('No new notifications')),
             );
           },
-          child: const Icon(CupertinoIcons.bell_fill, size: 24),
+          child: const Icon(CupertinoIcons.bell_fill,
+              size: 24, color: Colors.white),
         ),
       ],
     );
@@ -103,9 +105,39 @@ class HomeTab extends StatelessWidget {
       },
       child: GlassCard(
         padding: const EdgeInsets.all(24),
+        color: Color(0xFF1A1A1A),
         child: Column(
           children: [
-            const HealthScoreRing(score: 85, maxScore: 100, size: 180),
+            Container(
+              width: 180,
+              height: 180,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: GlassTheme.wellnessEmerald,
+                  width: 8,
+                ),
+              ),
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      '85',
+                      style: TextStyle(
+                        fontSize: 48,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    Text(
+                      'Health Score',
+                      style: TextStyle(fontSize: 14, color: Colors.white60),
+                    ),
+                  ],
+                ),
+              ),
+            ),
             const SizedBox(height: 16),
             Text(
               'Excellent Health',
@@ -118,7 +150,7 @@ class HomeTab extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Tap to view detailed analysis',
-              style: TextStyle(color: Colors.black54, fontSize: 12),
+              style: TextStyle(color: Colors.white60, fontSize: 12),
             ),
           ],
         ),
@@ -133,7 +165,11 @@ class HomeTab extends StatelessWidget {
       children: [
         const Text(
           'Quick Vitals',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
         ),
         const SizedBox(height: 12),
         Row(
@@ -174,7 +210,7 @@ class HomeTab extends StatelessWidget {
                 'today',
                 CupertinoIcons.flame_fill,
                 GlassTheme.wellnessEmerald,
-                () {}, // Activity tab
+                () {},
               ),
             ),
             const SizedBox(width: 12),
@@ -209,6 +245,7 @@ class HomeTab extends StatelessWidget {
       onTap: onTap,
       child: GlassCard(
         padding: const EdgeInsets.all(16),
+        color: Color(0xFF1A1A1A),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -216,16 +253,20 @@ class HomeTab extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               value,
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
             ),
             Text(
               unit,
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+              style: TextStyle(fontSize: 12, color: Colors.white60),
             ),
             const SizedBox(height: 4),
             Text(
               label,
-              style: TextStyle(fontSize: 14, color: Colors.black87),
+              style: TextStyle(fontSize: 14, color: Colors.white70),
             ),
           ],
         ),
@@ -248,6 +289,7 @@ class HomeTab extends StatelessWidget {
       },
       child: GlassCard(
         padding: const EdgeInsets.all(20),
+        color: Color(0xFF1A1A1A),
         child: Row(
           children: [
             Container(
@@ -270,17 +312,21 @@ class HomeTab extends StatelessWidget {
                 children: [
                   const Text(
                     'Emergency SOS',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'Press & hold for 3 seconds',
-                    style: TextStyle(fontSize: 14, color: Colors.black54),
+                    style: TextStyle(fontSize: 14, color: Colors.white60),
                   ),
                 ],
               ),
             ),
-            Icon(CupertinoIcons.chevron_right, color: Colors.black38),
+            Icon(CupertinoIcons.chevron_right, color: Colors.white38),
           ],
         ),
       ),
@@ -293,7 +339,11 @@ class HomeTab extends StatelessWidget {
       children: [
         const Text(
           'Quick Actions',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
         ),
         const SizedBox(height: 12),
         _buildActionCard(
@@ -332,6 +382,7 @@ class HomeTab extends StatelessWidget {
       onTap: onTap,
       child: GlassCard(
         padding: const EdgeInsets.all(16),
+        color: Color(0xFF1A1A1A),
         child: Row(
           children: [
             Container(
@@ -347,11 +398,14 @@ class HomeTab extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
               ),
             ),
-            Icon(CupertinoIcons.chevron_right, color: Colors.black38),
+            Icon(CupertinoIcons.chevron_right, color: Colors.white38),
           ],
         ),
       ),
