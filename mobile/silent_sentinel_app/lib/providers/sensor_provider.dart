@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:async';
 import 'dart:math';
+import 'fall_detection_provider.dart';
 
 class SensorProvider with ChangeNotifier {
   // Connection status
@@ -15,6 +16,13 @@ class SensorProvider with ChangeNotifier {
   // ESP8266 Device Configuration
   String _deviceIP = '192.168.1.100'; // Default IP
   String get deviceIP => _deviceIP;
+
+  // Fall Detection Integration
+  FallDetectionProvider? _fallDetectionProvider;
+
+  void setFallDetectionProvider(FallDetectionProvider provider) {
+    _fallDetectionProvider = provider;
+  }
 
   void setDeviceIP(String ip) {
     _deviceIP = ip;
@@ -65,6 +73,56 @@ class SensorProvider with ChangeNotifier {
   // Breathing Pattern Detection
   String _breathingPattern = 'Normal';
   String get breathingPattern => _breathingPattern;
+
+  // Inactivity Timer
+  DateTime? _lastActivityTime;
+  static const double _activityThreshold = 0.8; // Movement magnitude threshold
+
+  // Get inactivity duration in seconds
+  int get inactivitySeconds {
+    if (_lastActivityTime == null) return 0;
+    return DateTime.now().difference(_lastActivityTime!).inSeconds;
+  }
+
+  // Get formatted inactivity duration
+  String get inactivityDuration {
+    final seconds = inactivitySeconds;
+    if (seconds < 60) {
+      return '${seconds}s';
+    } else if (seconds < 3600) {
+      final mins = seconds ~/ 60;
+      final secs = seconds % 60;
+      return '${mins}m ${secs}s';
+    } else {
+      final hours = seconds ~/ 3600;
+      final mins = (seconds % 3600) ~/ 60;
+      return '${hours}h ${mins}m';
+    }
+  }
+
+  // Get inactivity status
+  String get inactivityStatus {
+    final seconds = inactivitySeconds;
+    if (seconds < 60) return 'Active';
+    if (seconds < 300) return 'Slight Inactivity'; // < 5 min
+    if (seconds < 600) return 'Moderate Inactivity'; // < 10 min
+    return 'Prolonged Inactivity'; // >= 10 min (ALERT!)
+  }
+
+  // Check if inactivity is critical (no movement for 10+ minutes)
+  bool get isCriticalInactivity => inactivitySeconds >= 600;
+
+  // Update inactivity timer based on movement
+  void _updateInactivityTimer() {
+    if (_accelMagnitude >= _activityThreshold) {
+      // Significant movement detected - reset timer
+      _lastActivityTime = DateTime.now();
+    } else if (_lastActivityTime == null) {
+      // Initialize timer if not set
+      _lastActivityTime = DateTime.now();
+    }
+    // If below threshold and timer already running, let it continue
+  }
 
   // Calculate stress level based on vitals
   void _calculateStressLevel() {
@@ -223,9 +281,24 @@ class SensorProvider with ChangeNotifier {
         // Update histories
         _updateHistories();
 
+        // Update inactivity timer based on movement
+        _updateInactivityTimer();
+
         // Calculate stress level and breathing pattern
         _calculateStressLevel();
         _detectBreathingPattern();
+
+        // 🚨 CHECK FOR FALL - REAL-TIME DETECTION
+        if (_fallDetectionProvider != null) {
+          _fallDetectionProvider!.checkForFall(
+            accelX: _accelX,
+            accelY: _accelY,
+            accelZ: _accelZ,
+            accelMagnitude: _accelMagnitude,
+            heartRate: _heartRate,
+            spo2: _spo2,
+          );
+        }
 
         // Log data to CSV
         await _logDataToCSV();
@@ -246,6 +319,8 @@ class SensorProvider with ChangeNotifier {
         debugPrint(
             '🧠 Stress Level: ${_stressLevel.toStringAsFixed(1)} ($stressLevelText)');
         debugPrint('🫁 Breathing Pattern: $_breathingPattern');
+        debugPrint(
+            '⏱️ Inactivity: $inactivityDuration ($inactivityStatus)${isCriticalInactivity ? " ⚠️ ALERT!" : ""}');
         debugPrint('⏰ Last Update: $_lastUpdate');
         debugPrint('🔗 Connection Status: $_connectionStatus');
         debugPrint('═══════════════════════════════════════\n');
@@ -377,7 +452,10 @@ class SensorProvider with ChangeNotifier {
           '$activityLevel,'
           '${_stressLevel.toStringAsFixed(2)},'
           '$stressLevelText,'
-          '$_breathingPattern';
+          '$_breathingPattern,'
+          '$inactivitySeconds,'
+          '$inactivityDuration,'
+          '$inactivityStatus';
 
       // For web/development: log to console
       // In production, you'd save to file using path_provider + dart:io

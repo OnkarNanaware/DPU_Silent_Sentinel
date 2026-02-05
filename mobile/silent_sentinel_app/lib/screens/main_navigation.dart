@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:provider/provider.dart';
 import 'dart:ui';
 import '../utils/glassmorphism_theme.dart';
+import '../providers/sensor_provider.dart';
+import '../providers/fall_detection_provider.dart';
 import 'tabs/home_tab.dart';
 import 'tabs/health_tab.dart';
 import 'tabs/safety_tab.dart';
@@ -19,6 +22,23 @@ class MainNavigationScreen extends StatefulWidget {
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Link SensorProvider with FallDetectionProvider for automatic fall detection
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final sensorProvider =
+          Provider.of<SensorProvider>(context, listen: false);
+      final fallProvider =
+          Provider.of<FallDetectionProvider>(context, listen: false);
+      sensorProvider.setFallDetectionProvider(fallProvider);
+
+      debugPrint(
+          '✅ Fall Detection linked to Sensor Provider - REALTIME MONITORING ACTIVE');
+    });
+  }
 
   final List<Widget> _tabs = const [
     HomeTab(),

@@ -10,12 +10,15 @@ import 'screens/healthvue_dashboard.dart';
 import 'screens/vital_flow_screen.dart';
 import 'screens/guardian_mode_screen.dart';
 import 'screens/fall_detection_alert_screen.dart';
+import 'screens/fall_detected_screen.dart';
+import 'screens/emergency_contacts_screen.dart';
 import 'screens/sos_active_screen.dart';
 import 'screens/realtime_monitor_screen.dart';
 import 'providers/auth_provider.dart';
 import 'providers/sensor_provider.dart';
 import 'providers/location_provider.dart';
 import 'providers/activity_provider.dart';
+import 'providers/fall_detection_provider.dart';
 import 'utils/glassmorphism_theme.dart';
 
 void main() async {
@@ -49,6 +52,7 @@ class SilentSentinelApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => SensorProvider()),
         ChangeNotifierProvider(create: (_) => LocationProvider()),
         ChangeNotifierProvider(create: (_) => ActivityProvider()),
+        ChangeNotifierProvider(create: (_) => FallDetectionProvider()),
       ],
       child: MaterialApp(
         title: 'Silent Sentinel',
@@ -65,6 +69,8 @@ class SilentSentinelApp extends StatelessWidget {
           '/vital-flow': (context) => const VitalFlowScreen(),
           '/guardian': (context) => const GuardianModeScreen(),
           '/fall-detection': (context) => const FallDetectionAlertScreen(),
+          '/fall-detected': (context) => const FallDetectedScreen(),
+          '/emergency-contacts': (context) => const EmergencyContactsScreen(),
           '/sos-active': (context) => const SOSActiveScreen(),
           '/realtime-monitor': (context) => const RealtimeMonitorScreen(),
         },

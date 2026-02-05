@@ -5,10 +5,13 @@ import '../../utils/glassmorphism_theme.dart';
 import '../../widgets/glass_card.dart';
 import '../../providers/sensor_provider.dart';
 import '../../providers/activity_provider.dart';
+import '../../providers/fall_detection_provider.dart';
 import '../breathing_screen.dart';
 import '../sleep_screen.dart';
 import '../medication_screen.dart';
+import '../emergency_contacts_screen.dart';
 import '../caregiver_dashboard.dart';
+import '../../widgets/quick_fall_test.dart';
 
 class HomeTab extends StatelessWidget {
   const HomeTab({super.key});
@@ -37,11 +40,17 @@ class HomeTab extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const QuickFallTest(), // TEMPORARY TEST WIDGET - REMOVE AFTER TESTING
+                const SizedBox(height: 20),
                 _buildHeader(context),
                 const SizedBox(height: 24),
                 _buildConnectionStatus(context, sensorProvider),
                 const SizedBox(height: 16),
                 _buildStressAndBreathingCard(context, sensorProvider),
+                const SizedBox(height: 16),
+                _buildInactivityTimerCard(context, sensorProvider),
+                const SizedBox(height: 16),
+                _buildFallDetectionCard(context),
                 const SizedBox(height: 20),
                 _buildHealthScore(context),
                 const SizedBox(height: 20),
@@ -50,10 +59,420 @@ class HomeTab extends StatelessWidget {
                 _buildEmergencySOS(context),
                 const SizedBox(height: 20),
                 _buildQuickActions(context),
+                const SizedBox(height: 20),
+                _buildFallTestButton(context),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  // Fall Detection Status Card
+  Widget _buildFallDetectionCard(BuildContext context) {
+    return Consumer<FallDetectionProvider>(
+      builder: (context, fallProvider, child) {
+        Color statusColor;
+        IconData statusIcon;
+        String statusText;
+
+        if (fallProvider.fallDetected && fallProvider.gracePeriodActive) {
+          statusColor = GlassTheme.emergencyRed;
+          statusIcon = CupertinoIcons.exclamationmark_triangle_fill;
+          statusText = 'FALL DETECTED!';
+        } else if (fallProvider.fallDetected &&
+            !fallProvider.gracePeriodActive) {
+          statusColor = GlassTheme.warningOrange;
+          statusIcon = CupertinoIcons.checkmark_shield_fill;
+          statusText = 'Alert Sent';
+        } else {
+          statusColor = GlassTheme.wellnessEmerald;
+          statusIcon = CupertinoIcons.shield_fill;
+          statusText = 'Monitoring Active';
+        }
+
+        return GlassCard(
+          padding: const EdgeInsets.all(20),
+          color: const Color(0xFF1A1A1A),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 50,
+                    height: 50,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: statusColor.withOpacity(0.2),
+                    ),
+                    child: Icon(
+                      statusIcon,
+                      color: statusColor,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              CupertinoIcons.waveform_path_ecg,
+                              color: Colors.white70,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 6),
+                            const Text(
+                              'Fall Detection',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.white70,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          statusText,
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: statusColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(
+                      CupertinoIcons.person_2_fill,
+                      color: GlassTheme.medicalAzure,
+                    ),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const EmergencyContactsScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+              if (fallProvider.fallDetected) ...[
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: statusColor.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: statusColor.withOpacity(0.3),
+                      width: 1,
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          const Text(
+                            'Confidence:',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.white60,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '${fallProvider.fallConfidence.toStringAsFixed(0)}%',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: statusColor,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (fallProvider.fallDetectedTime != null) ...[
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            const Text(
+                              'Time:',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.white60,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              _formatTime(fallProvider.fallDetectedTime!),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.white70,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      fallProvider.emergencyContacts.isEmpty
+                          ? '⚠️ No emergency contacts'
+                          : '✅ ${fallProvider.emergencyContacts.length} contact(s) ready',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: fallProvider.emergencyContacts.isEmpty
+                            ? GlassTheme.warningOrange
+                            : Colors.white60,
+                      ),
+                    ),
+                  ),
+                  if (fallProvider.gracePeriodActive)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: GlassTheme.emergencyRed,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        '${fallProvider.remainingSeconds}s',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  String _formatTime(DateTime time) {
+    final now = DateTime.now();
+    final difference = now.difference(time);
+
+    if (difference.inMinutes < 1) {
+      return 'Just now';
+    } else if (difference.inHours < 1) {
+      return '${difference.inMinutes}m ago';
+    } else if (difference.inDays < 1) {
+      return '${difference.inHours}h ago';
+    } else {
+      return '${difference.inDays}d ago';
+    }
+  }
+
+  // Fall Detection Test Button
+  Widget _buildFallTestButton(BuildContext context) {
+    return GlassCard(
+      padding: const EdgeInsets.all(16),
+      color: const Color(0xFF2A1A00),
+      child: Column(
+        children: [
+          const Text(
+            '🧪 Developer Testing',
+            style: TextStyle(
+              fontSize: 12,
+              color: Colors.white60,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () {
+                final fallProvider = Provider.of<FallDetectionProvider>(
+                  context,
+                  listen: false,
+                );
+
+                // Simulate a severe fall
+                fallProvider.checkForFall(
+                  accelX: 0.5,
+                  accelY: 0.5,
+                  accelZ: 3.8, // Very high Z acceleration
+                  accelMagnitude: 3.9, // Above 3.0g threshold
+                  heartRate: 140, // Abnormally high
+                  spo2: 86, // Low oxygen
+                );
+
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                        '🚨 Fall test triggered! Check if grace period screen appears.'),
+                    duration: Duration(seconds: 3),
+                    backgroundColor: Colors.orange,
+                  ),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.orange,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 14,
+                ),
+                elevation: 4,
+              ),
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(CupertinoIcons.lab_flask, size: 20),
+                  SizedBox(width: 10),
+                  Text(
+                    'TEST FALL DETECTION',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Simulates 87% confidence fall',
+            style: TextStyle(
+              fontSize: 10,
+              color: Colors.white38,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInactivityTimerCard(
+      BuildContext context, SensorProvider provider) {
+    Color statusColor;
+    IconData statusIcon;
+
+    if (provider.inactivitySeconds < 60) {
+      statusColor = GlassTheme.wellnessEmerald;
+      statusIcon = CupertinoIcons.checkmark_circle_fill;
+    } else if (provider.inactivitySeconds < 300) {
+      statusColor = Colors.yellow;
+      statusIcon = CupertinoIcons.info_circle_fill;
+    } else if (provider.inactivitySeconds < 600) {
+      statusColor = GlassTheme.warningOrange;
+      statusIcon = CupertinoIcons.exclamationmark_circle_fill;
+    } else {
+      statusColor = GlassTheme.safetyCrimson;
+      statusIcon = CupertinoIcons.exclamationmark_triangle_fill;
+    }
+
+    return GlassCard(
+      padding: const EdgeInsets.all(20),
+      color: const Color(0xFF1A1A1A),
+      child: Row(
+        children: [
+          Container(
+            width: 60,
+            height: 60,
+            decoration: BoxDecoration(
+              color: statusColor.withOpacity(0.2),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              statusIcon,
+              color: statusColor,
+              size: 30,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(CupertinoIcons.timer, color: Colors.white70, size: 16),
+                    const SizedBox(width: 6),
+                    const Text(
+                      'Inactivity Timer',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  provider.inactivityDuration,
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: statusColor,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  provider.inactivityStatus,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: statusColor.withOpacity(0.8),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (provider.isCriticalInactivity)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: GlassTheme.safetyCrimson.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: GlassTheme.safetyCrimson,
+                  width: 1.5,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    CupertinoIcons.bell_fill,
+                    color: GlassTheme.safetyCrimson,
+                    size: 16,
+                  ),
+                  const SizedBox(width: 6),
+                  const Text(
+                    'ALERT',
+                    style: TextStyle(
+                      color: GlassTheme.safetyCrimson,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }
